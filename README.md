@@ -244,6 +244,25 @@ Whenever auditing, reviewing, or writing networking, parser, framing, or protoco
   - Always guarantee `Close()` via `defer func() { _ = w.Close() }()`.
   - Skip body-compression wrappers entirely for methods without response bodies (`HEAD`, `OPTIONS`).
 
+### Rule 6.7: Separate Normalization from Validation (Zero Inline Normalization Duplication)
+* **The Pitfall**: Cramming inline field normalization (`strings.ToLower(strings.TrimSpace(string(x)))`) directly inside validation blocks and repeating it across multiple fields, or packing normalization, default enforcement, and per-item loop checks into one monolithic validator.
+* **Why it breaks**: Duplicated inline transforms drift across branches (one field trims/lowercases, another forgets), bloat cyclomatic complexity, and tangle input cleanup with validation logic so neither is readable or testable in isolation.
+* **The Rule**:
+  - Extract repeated normalization into a dedicated pure helper called upfront before checking validity, and split per-item checks into their own helper:
+    ```go
+    func normalizeAction(action PolicyAction) PolicyAction {
+        return PolicyAction(strings.ToLower(strings.TrimSpace(string(action))))
+    }
+
+    func validateRule(rule *PolicyRule, index int) error {
+        rule.Action = normalizeAction(rule.Action)
+        if rule.Action != ActionAllow && rule.Action != ActionDeny {
+            return fmt.Errorf("rules[%d].action %q is invalid", index, rule.Action)
+        }
+        return nil
+    }
+    ```
+
 ---
 
 ## 7. Build, CI & Workspace Hygiene
