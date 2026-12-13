@@ -107,6 +107,15 @@ Use this guide whenever reviewing, writing, refactoring, or auditing systems cod
   - Always guard resource cleanup on the actual resource handle, not lifecycle state flags.
   - Close bound raw TCP listener sockets immediately upon cancellation.
 
+### Rule 2.6: Lock Scope Minimization & Critical Section Hygiene
+* **The Pitfall**: Acquiring a mutex/lock too early (before validation, hashing, serialization, or allocation), releasing it too late (e.g., lazy `defer mu.Unlock()` in a long Go function or keeping a `MutexGuard` alive through downstream logging/formatting), or holding a lock across `.await` / blocking I/O.
+* **Why it breaks**: Oversized critical sections serialize concurrent callers into a single-file bottleneck and tank throughput under contention; holding `std::sync::Mutex` across `.await` stalls async executor threads and risks deadlocks.
+* **The Rule**:
+  - **Acquire late, release early**: Do independent pre-work (parsing, hashing, building payloads) *before* locking, and release immediately once the shared-state read or mutation finishes—never keep a lock held when no shared state is being touched.
+  - **Never hold locks across I/O or `.await`**: In Rust, wrap critical sections in tight `{ ... }` blocks or `drop(guard)` before any `.await` or I/O; in Go, extract critical sections into small helper functions so `defer mu.Unlock()` releases when the helper returns instead of waiting for a long outer function.
+  - **Match primitive to access pattern**: Use `RwLock` for read-heavy state, lock-free atomics for counters/flags, or sharded locks for hot keys instead of a single coarse global `Mutex`.
+  - **Preserve atomic invariants (No TOCTOU splits)**: Never split a single read-modify-write invariant across two separate lock acquisitions—shrink lock scope *around* independent work, never *inside* an atomic transition.
+
 ---
 
 ## 3. Protocol & Networking Audits (Dynamic Parallel RFC Discovery & Audit)
@@ -325,6 +334,7 @@ The scan suite directs the agent to perform an autonomous, multi-dimensional aud
 
 ### Layer 2: Concurrency, Cancellation & Async Safety
 * **Async Cancellation Safety**: Audit all `.await` points to verify state remains consistent if futures are dropped mid-execution. Prevent orphaned network/file descriptors and dangling locks.
+* **Lock Contention & Critical Sections**: Verify locks are acquired as late as possible and released immediately after shared-state access, with zero I/O, `.await`, or unrelated work inside the critical section.
 * **Backpressure & Buffer Bounds**: Detect unbounded queues (`VecDeque`, unbounded mpsc), unconstrained `tokio::spawn` loops, and lazy streams dropped without consumption.
 * **Reactor Thread Hygiene**: Verify no blocking CPU/disk operations stall async event loops.
 
@@ -347,6 +357,7 @@ The scan suite directs the agent to perform an autonomous, multi-dimensional aud
 - [ ] **Normative Spec Branches**: Are all `MUST` / `MUST NOT` constraints mapped to explicit error branches?
 - [ ] **Framing & ABNF Strictness**: Are strict delimiters, whitespace rules, and forbidden octets enforced?
 - [ ] **Cancellation Safety**: Are sockets, handles, and locks safely cleaned up if async futures are cancelled?
+- [ ] **Critical Section Hygiene**: Are locks acquired late, released immediately after shared-state access, and never held across I/O or `.await`?
 - [ ] **Backpressure & Queues**: Are all channels, streams, and internal queues strictly bounded?
 - [ ] **Bit-Width & Truncation**: Are 64-bit lengths safely converted to `usize` without 32-bit overflow?
 - [ ] **State Machine Soundness**: Are duplicate close calls, out-of-sequence events, and re-entry guarded?
