@@ -5,8 +5,6 @@
 
 Domain-indexed agent skill for catching systems anti-patterns, bugs, RFC violations, and code improvements across **Rust**, **Go**, **TypeScript**, and **Build/CI**.
 
-## Skill Index
-
 ```text
 systems-and-code-audit/
 ├── SKILL.md                                   # Skill router + master rule index
