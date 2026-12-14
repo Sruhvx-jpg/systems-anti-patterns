@@ -1,7 +1,7 @@
 # Systems & Code Audit
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Agent Skill](https://img.shields.io/badge/Agent%20Skill-Antigravity%20%7C%20Claude%20%7C%20Codex-blueviolet.svg)](#installation)
+[![Agent Skill](https://img.shields.io/badge/Agent%20Skill-Antigravity%20%7C%20Claude%20%7C%20Codex-blueviolet.svg)](#skill-index)
 
 Domain-indexed agent skill for catching systems anti-patterns, bugs, RFC violations, and code improvements across **Rust**, **Go**, **TypeScript**, and **Build/CI**.
 
@@ -19,16 +19,6 @@ systems-and-code-audit/
     ├── go-systems-and-idioms.md               # GO-01..07      Line of sight, secret expansion, BOM bounds, rows.Err, pgzip, validation
     ├── build-ci-and-hygiene.md                # CI-01..03      Makefile deps, Cargo workspace hoisting, pub const hygiene
     └── audit-methodology.md                   # Layers 0-4     5-layer audit methodology & comprehensive checklist
-```
-
-## Installation
-
-```bash
-# Antigravity CLI
-git clone https://github.com/Sruhvx-jpg/systems-anti-patterns.git ~/.gemini/config/skills/systems-and-code-audit
-
-# Claude / Agent Skills Standard
-git clone https://github.com/Sruhvx-jpg/systems-anti-patterns.git ~/.agents/skills/systems-and-code-audit
 ```
 
 ## Contributing
