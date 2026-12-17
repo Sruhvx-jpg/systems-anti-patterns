@@ -14,7 +14,7 @@ systems-and-code-audit/
     ├── protocols-and-networking.md            # PROTO-01..06   RFC verification, HTTP/1.1, HTTP/2, WS, MIME, TLS
     ├── api-auth-and-serialization.md          # API-01..05     Auth errors, JSON int64, SSE aborts, LLM harnesses
     ├── rust/
-    │   ├── rust-memory-and-types.md           # RUST-01..07    Drop/allocators, Bytes, expect, non_exhaustive, newtypes, Arc<[T]>
+    │   ├── rust-101.md                        # RUST-01..08    Drop/allocators, Bytes, expect, non_exhaustive, newtypes, Arc<[T]>, std fn selection
     │   └── known-optimizations.md             # RUSTOPT-01..06 BufWriter, non-blocking logs, swap_remove, cached sort keys, SmallVec, binary_search
     ├── go-systems-and-idioms.md               # GO-01..07      Line of sight, secret expansion, BOM bounds, rows.Err, pgzip, validation
     ├── build-ci-and-hygiene.md                # CI-01..03      Makefile deps, Cargo workspace hoisting, pub const hygiene

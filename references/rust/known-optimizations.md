@@ -4,6 +4,8 @@ Domain: Low-cost, well-known Rust performance wins in hot paths: buffered log I/
 
 > **Credit**: Rules `RUSTOPT-01`, `RUSTOPT-03`..`RUSTOPT-06` are adapted from [*7 Must Know Rust Optimizations* — Let's Get Rusty](https://www.youtube.com/watch?v=y_BPiW1oSoE).
 
+> **Parent Rule**: Every rule here is an instance of [`RUST-08`](./rust-101.md#rust-08-standard-library-function-selection-by-internal-cost). For std functions not listed here, apply the `RUST-08` procedure.
+
 ## Index
 
 | ID | Rule | Focus |
