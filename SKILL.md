@@ -24,7 +24,8 @@ Unified skill hub for finding anti-patterns, bugs, spec violations, and structur
 | **Concurrency & Async** | [references/concurrency-and-async.md](./references/concurrency-and-async.md) | `ASYNC-01`..`ASYNC-07` | `futures::Stream`, Tokio tasks, cancellation safety, sockets, RAII `.take()`, mutex/lock scopes |
 | **Protocols & Networking** | [references/protocols-and-networking.md](./references/protocols-and-networking.md) | `PROTO-01`..`PROTO-06` | RFC compliance, HTTP/1.1, HTTP/2, WebSocket, MIME multipart, TLS handshakes |
 | **API, Auth & Serialization** | [references/api-auth-and-serialization.md](./references/api-auth-and-serialization.md) | `API-01`..`API-05` | Auth error mapping, JSON `int64` precision, Node.js/SSE aborts, LLM tool-call harnesses |
-| **Rust Memory & Types** | [references/rust-memory-and-types.md](./references/rust-memory-and-types.md) | `RUST-01`..`RUST-07` | `Drop`/allocators, zero-copy `Bytes`, `.expect()`, `#[non_exhaustive]`, newtypes, `#[must_use]`, `Arc<[T]>` |
+| **Rust Memory & Types** | [references/rust/rust-memory-and-types.md](./references/rust/rust-memory-and-types.md) | `RUST-01`..`RUST-07` | `Drop`/allocators, zero-copy `Bytes`, `.expect()`, `#[non_exhaustive]`, newtypes, `#[must_use]`, `Arc<[T]>` |
+| **Rust Known Optimizations** | [references/rust/known-optimizations.md](./references/rust/known-optimizations.md) | `RUSTOPT-01`..`RUSTOPT-06` | `BufWriter` logs, non-blocking loggers, `swap_remove`, `sort_by_cached_key`, `SmallVec`, `binary_search` on sorted slices |
 | **Go Systems & Idioms** | [references/go-systems-and-idioms.md](./references/go-systems-and-idioms.md) | `GO-01`..`GO-07` | Line-of-sight guards, scaffolds, secret expansion, BOM/slice bounds, `rows.Err()`, `pgzip`, validation/normalization |
 | **Build, CI & API Hygiene** | [references/build-ci-and-hygiene.md](./references/build-ci-and-hygiene.md) | `CI-01`..`CI-03` | Makefile targets, Cargo workspace hoisting, `pub const` visibility leaks |
 | **Audit Workflow & Checklist** | [references/audit-methodology.md](./references/audit-methodology.md) | Layers 0–4 | Structured end-to-end systems/PR audits and final verification gates |
@@ -66,7 +67,7 @@ Unified skill hub for finding anti-patterns, bugs, spec violations, and structur
 - `API-04`: Dropping Provider Tool-Call Cryptographic Signatures (`thoughtSignature`)
 - `API-05`: Strict Gemini Role Alternation & Turn Merging
 
-### Rust Memory & Types (`references/rust-memory-and-types.md`)
+### Rust Memory & Types (`references/rust/rust-memory-and-types.md`)
 - `RUST-01`: Panic During Unwinding & Custom Allocators
 - `RUST-02`: Zero-Copy Byte Slicing (`bytes::Bytes` / `BytesMut`)
 - `RUST-03`: Bare `.unwrap()` Without Invariant Documentation
@@ -74,6 +75,14 @@ Unified skill hub for finding anti-patterns, bugs, spec violations, and structur
 - `RUST-05`: Primitive Obsession vs Strong Newtypes
 - `RUST-06`: Silent Discard of Builders & Pure Types (Missing `#[must_use]`)
 - `RUST-07`: Double Indirection on Static Collections (`Arc<Vec<T>>` vs `Arc<[T]>`)
+
+### Rust Known Optimizations (`references/rust/known-optimizations.md`)
+- `RUSTOPT-01`: Unbuffered Log / File Writes (`BufWriter` + explicit `flush()`)
+- `RUSTOPT-02`: Blocking Logger on the Hot Path (`tracing-appender::non_blocking`, hold `WorkerGuard`)
+- `RUSTOPT-03`: `Vec::remove` When Order Does Not Matter (`swap_remove`)
+- `RUSTOPT-04`: Expensive Key in `sort_by_key` (`sort_by_cached_key`, extra `Vec<(K, usize)>` memory)
+- `RUSTOPT-05`: Heap `Vec` for Small, Frequently Filled Collections (`SmallVec<[T; N]>`)
+- `RUSTOPT-06`: Linear `contains` on a Sorted Slice (`binary_search`)
 
 ### Go Systems & Idioms (`references/go-systems-and-idioms.md`)
 - `GO-01`: Pure Left-Margin Guard Clauses (Zero `else` After `err != nil`)
