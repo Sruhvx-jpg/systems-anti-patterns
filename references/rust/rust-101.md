@@ -1,6 +1,6 @@
 # Rust Memory, Types & Allocation Safety
 
-Domain: Rust `Drop` & allocator invariants, zero-copy buffers (`bytes::Bytes`), `.expect()` invariant contracts, `#[non_exhaustive]`, strong newtypes, `#[must_use]`, `Arc<[T]>` pointer indirection, and std function selection by internal cost.
+Domain: Rust `Drop` & allocator invariants, zero-copy buffers (`bytes::Bytes`), `.expect()` invariant contracts, `#[non_exhaustive]`, strong newtypes, `#[must_use]`, `Arc<[T]>` pointer indirection, and std/external library function selection by internal cost.
 
 ## Index
 
@@ -13,7 +13,7 @@ Domain: Rust `Drop` & allocator invariants, zero-copy buffers (`bytes::Bytes`), 
 | `RUST-05` | [Primitive Obsession vs Strong Newtypes](#rust-05-primitive-obsession-vs-strong-newtypes) | Wrap domain IDs/URIs in validated zero-cost newtypes |
 | `RUST-06` | [Silent Discard of Builders & Pure Types](#rust-06-silent-discard-of-builders--pure-types-missing-must_use) | Annotate builders, fluent methods, and error factories `#[must_use]` |
 | `RUST-07` | [Double Indirection on Static Collections](#rust-07-double-indirection-on-static-collections-arcvect-vs-arct) | Use `Arc<[T]>` instead of `Arc<Vec<T>>` for immutable shared slices |
-| `RUST-08` | [Standard Library Function Selection by Internal Cost](#rust-08-standard-library-function-selection-by-internal-cost) | Read what a std fn does internally; pick the substitute whose cost matches the requirement |
+| `RUST-08` | [Standard and External Library Function Selection by Internal Cost](#rust-08-standard-and-external-library-function-selection-by-internal-cost) | Read what a std or crate fn does internally; pick the substitute whose cost matches the requirement |
 
 ---
 
@@ -168,15 +168,15 @@ impl Dispatcher {
 
 ---
 
-## `RUST-08`: Standard Library Function Selection by Internal Cost
+## `RUST-08`: Standard and External Library Function Selection by Internal Cost
 
-* **The Pitfall**: Picking a std function by its name or habit (`remove`, `contains`, `sort_by_key`, `Vec::new`, raw `File` writes) without checking what it does internally.
-* **Why It Breaks**: Most default std functions pay for a guarantee the caller may not need (order, stability, never losing data), or ignore an invariant the caller already has (sorted data, known size). The hidden cost shows up in one of two places:
+* **The Pitfall**: Picking a std or external library function by its name or habit (`remove`, `contains`, `sort_by_key`, `Vec::new`, raw `File` writes, blocking crate writers/loggers) without checking what it does internally.
+* **Why It Breaks**: Most default std and crate functions pay for a guarantee the caller may not need (order, stability, lossless durability, extra cloning), or ignore an invariant the caller already has (sorted data, known size). The hidden cost shows up in one of two places:
   1. **Repeated work inside a loop**: per-element shifts, recomputed keys, linear scans.
   2. **Crossing an expensive boundary per call**: syscalls (kernel), heap allocations (allocator), blocking the calling thread.
-* **The Rule**: Before using a std function in a hot path or loop:
-  1. **Read the internals**: open the doc comment and source (`~/.rustup/toolchains/<ver>/lib/rustlib/src/rust/library/`). Record per-call complexity, allocations, syscalls, and guarantees (order, stability, lossless).
-  2. **List substitutes** (std first, then established crates) and record the same four properties.
+* **The Rule**: Before using a std or external library function in a hot path or loop:
+  1. **Read the internals**: open the doc comment and source—std under `~/.rustup/toolchains/<ver>/lib/rustlib/src/rust/library/`, external crates under `~/.cargo/registry/src/` (or crate docs/source). Record per-call complexity, allocations, syscalls, and guarantees (order, stability, lossless, blocking).
+  2. **List substitutes** (within std, within the same crate, or across established crates) and record the same four properties.
   3. **Match the requirement, not the minimum**: pick the function whose guarantees and costs fit the requirement exactly. Extra memory is correct when the requirement pays for it (cached keys). Less work is wrong when it drops a guarantee the requirement needs (order, lossless audit logs).
   4. **Prove it**: cite the exact doc/source line in the review finding. Benchmark when the gain is marginal or the input is small.
 * **Decision Questions**:
