@@ -27,7 +27,7 @@ Unified skill hub for finding anti-patterns, bugs, spec violations, and structur
 | **Rust 101** | [references/rust/rust-101.md](./references/rust/rust-101.md) | `RUST-01`..`RUST-08` | `Drop`/allocators, zero-copy `Bytes`, `.expect()`, `#[non_exhaustive]`, newtypes, `#[must_use]`, `Arc<[T]>`, std/external library function selection by internal cost |
 | **Rust Known Optimizations** | [references/rust/known-optimizations.md](./references/rust/known-optimizations.md) | `RUSTOPT-01`..`RUSTOPT-06` | `BufWriter` logs, non-blocking loggers, `swap_remove`, `sort_by_cached_key`, `SmallVec`, `binary_search` on sorted slices |
 | **Go Systems & Idioms** | [references/go-systems-and-idioms.md](./references/go-systems-and-idioms.md) | `GO-01`..`GO-07` | Line-of-sight guards, scaffolds, secret expansion, BOM/slice bounds, `rows.Err()`, `pgzip`, validation/normalization |
-| **Build, CI & API Hygiene** | [references/build-ci-and-hygiene.md](./references/build-ci-and-hygiene.md) | `CI-01`..`CI-03` | Makefile targets, Cargo workspace hoisting, `pub const` visibility leaks |
+| **Build, CI & API Hygiene** | [references/build-ci-and-hygiene.md](./references/build-ci-and-hygiene.md) | `CI-01`..`CI-04` | Makefile targets, Cargo workspace hoisting, `pub const` visibility leaks, branch accretion in monolithic entrypoints |
 | **Audit Workflow & Checklist** | [references/audit-methodology.md](./references/audit-methodology.md) | Layers 0–4 | Structured end-to-end systems/PR audits and final verification gates |
 
 ---
@@ -98,3 +98,4 @@ Unified skill hub for finding anti-patterns, bugs, spec violations, and structur
 - `CI-01`: Makefile Dependency Gate Order
 - `CI-02`: Workspace Dependency Hoisting (`[workspace.dependencies]`)
 - `CI-03`: Leaked Internal Visibility & Unnecessary Public Constants (`pub const` Pollution)
+- `CI-04`: Branch Accretion in Monolithic Entrypoints (Extract Cohesive Subsystem Helpers)
